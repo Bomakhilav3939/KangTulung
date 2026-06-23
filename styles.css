@@ -1,0 +1,217 @@
+/* =======================================================
+   🟢 CSS UTAMA - KANGTULUNG PRACIMANTORO
+   ======================================================= */
+/* 1. DAFTARKAN FILE FONT TTF ANDA KE DALAM WEBSITE */
+@font-face {
+    font-family: 'FontKerenKangTulung'; 
+    src: url('fontku.ttf') format('truetype'); /* ⚠️ Ganti 'fontku.ttf' dengan nama file font Mas */
+    font-weight: normal;
+    font-style: normal;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif; /* 👈 Kembalikan teks umum ke font standar */
+}
+
+body {
+    background-color: #f4f6f9;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* 2. KHUSUS TEKS BERJALAN/KETIK SAJA YANG PAKAI FONT LATIN MAS */
+#typing-text {
+    font-family: 'FontKerenKangTulung', sans-serif !important;
+    font-weight: bold; 
+}
+
+
+/* 🌟 HEADER DENGAN EFEK GLASSMORPHISM KEKINIAN 🌟 */
+.app-header { 
+    background: linear-gradient(135deg, #00b09b, #96c93d); /* Gradasi hijau fresh modern */
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: white; 
+    padding: 25px 20px; 
+    border-bottom-left-radius: 20px; 
+    border-bottom-right-radius: 20px; 
+    box-shadow: 0 4px 15px rgba(0,0,0,0.12); 
+    min-height: 100px;
+    position: relative;
+}
+
+/* 🎨 SELEKTOR LOGO BARU (DENGAN SHADOW & RADIUS) */
+.app-header img {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25); /* Efek timbul melayang */
+    transition: transform 0.3s ease;
+}
+.app-header img:hover {
+    transform: scale(1.03); /* Efek membesar tipis saat disentuh */
+}
+
+.brand h1 { 
+    font-size: 22px; 
+    font-weight: 800; 
+    border-right: 2px solid white; /* Efek cursor ketik */
+    white-space: nowrap;
+    overflow: hidden;
+    width: max-content;
+}
+.brand p { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+
+.app-container { padding: 20px; }
+.welcome-banner { 
+    background-color: white; 
+    padding: 15px; 
+    border-radius: 12px; 
+    margin-bottom: 20px; 
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); 
+}
+.welcome-banner h3 { font-size: 15px; color: #2c3e50; }
+.welcome-banner p { font-size: 12px; color: #7f8c8d; margin-top: 4px; }
+
+.menu-grid { display: flex; gap: 15px; margin-bottom: 25px; }
+
+/* 🛵 KARTU MENU DENGAN ANIMASI INTERAKTIF & PULSE 🛵 */
+.menu-card { 
+    flex: 1; 
+    background-color: white; 
+    padding: 20px 15px; 
+    border-radius: 15px; 
+    text-align: center; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05); 
+    border: 1px solid #eef2f5; 
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease; /* Transisi halus */
+}
+/* Efek Pulse/Mengecil Halus Saat Ditekan HP */
+.menu-card:active { 
+    transform: scale(0.94); 
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.icon-zone { font-size: 40px; margin-bottom: 10px; }
+.menu-card h3 { font-size: 16px; color: #2c3e50; margin-bottom: 6px; }
+.menu-card p { font-size: 11px; color: #95a5a6; line-height: 1.4; }
+
+/* 🌟 KOTAK PREVIEW GAMBER DI BERANDA UTAMA 🌟 */
+.beranda-animation-zone {
+    margin-top: 10px;
+    background-color: white;
+    border-radius: 15px;
+    padding: 20px 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    text-align: center;
+    overflow: hidden;
+}
+.animation-caption {
+    font-size: 12px;
+    color: #7f8c8d;
+    font-style: italic;
+    font-weight: 500;
+}
+
+/* =======================================================
+   💬 DESIGN TOMBOL FLOATING WHATSAPP (KANAN BAWAH)
+   ======================================================= */
+.floating-wa-btn {
+    position: fixed;
+    bottom: 25px;
+    right: 25px;
+    width: 60px;
+    height: 60px;
+    background-color: #25D366; 
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 28px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    z-index: 999; 
+    text-decoration: none;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.floating-wa-btn:active {
+    transform: scale(0.9);
+    background-color: #128C7E;
+}
+
+/* =======================================================
+   📦 DESAIN FORMAT MODAL FORMULIR
+   ======================================================= */
+.modal { 
+    display: none; 
+    position: fixed; 
+    top: 0; left: 0; width: 100%; height: 100%; 
+    background-color: rgba(0,0,0,0.5); 
+    z-index: 1000; 
+    justify-content: center; 
+    align-items: flex-end; 
+}
+.modal-content { 
+    background-color: white; 
+    width: 100%; 
+    max-width: 500px; 
+    border-top-left-radius: 20px; 
+    border-top-right-radius: 20px; 
+    padding: 20px; 
+    max-height: 90vh; 
+    overflow-y: auto; 
+}
+.modal-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 15px; 
+    border-bottom: 1px solid #eee; 
+    padding-bottom: 10px; 
+}
+.close-btn { font-size: 28px; cursor: pointer; color: #95a5a6; }
+
+#map { 
+    width: 100%; 
+    height: 180px; 
+    border-radius: 10px; 
+    margin-bottom: 15px; 
+    border: 1px solid #ccd1d9; 
+}
+.map-instruction { font-size: 11px; color: #7f8c8d; margin-bottom: 4px; }
+.map-actions { margin-bottom: 10px; }
+.geo-btn { 
+    width: 100%; 
+    background-color: #f0f0f0; 
+    border: 1px solid #ccc; 
+    padding: 8px; 
+    border-radius: 6px; 
+    font-size: 12px; 
+    font-weight: bold; 
+    cursor: pointer; 
+}
+
+.input-group { display: flex; flex-direction: column; margin-bottom: 12px; }
+.input-group label { font-size: 12px; font-weight: bold; color: #2c3e50; margin-bottom: 4px; }
+.input-group input, .input-group textarea { padding: 8px 10px; border: 1px solid #ccd1d9; border-radius: 8px; font-size: 13px; outline: none; }
+.input-group textarea { height: 60px; resize: none; }
+
+.price-box { 
+    background-color: #f9fbf9; 
+    border: 1px solid #e1f5fe; 
+    padding: 15px; 
+    border-radius: 10px; 
+    margin-bottom: 15px; 
+}
+.send-btn { 
+    width: 100%; 
+    background-color: #38ef7d; 
+    color: white; 
+    border: none; 
+    padding: 12px; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    font-weight: bold; 
+    cursor: pointer; 
+}

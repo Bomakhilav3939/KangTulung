@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KangTulung - Pracimantoro</title>
+    <!-- CSS Peta Gratis Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 🟢 HEADER APLIKASI SEJAJAR & TIDAK TABRAKAN -->
+<div class="app-header" style="position: relative; display: flex; align-items: center; padding-left: 115px; min-height: 115px;">
+    
+    <!-- Logo di kiri mentok sejajar border -->
+    <img src="1000055943.png" alt="Logo KangTulung" style="position: absolute; top: 10px; left: 10px; width: 95px; height: auto; z-index: 100; border-radius: 14px;">
+
+    <!-- Teks otomatis bergeser ke kanan logo -->
+    <div class="brand" style="padding-left: 0;">
+        <h1 id="typing-text" style="margin: 0; font-size: 22px;">KangTulung 🤝</h1>
+        <p style="margin: 5px 0 0 0; font-size: 13px; opacity: 0.95;">Layanan Lokal Kecamatan Pracimantoro</p>
+    </div>
+
+</div>
+
+
+
+    <!-- Konten Utama (Menu Layanan) -->
+    <div class="app-container">
+        <div class="welcome-banner">
+            <h3>Mau dibantu apa hari ini, Mas/Mbak?</h3>
+            <p>Kirim pesanan Anda, Driver lokal siap meluncur.</p>
+        </div>
+
+        <!-- Grid Dua Fitur Utama -->
+        <div class="menu-grid">
+            <div class="menu-card" onclick="openOrderModal('Ojek (Tulung Terke)')">
+                <div class="icon-zone">🛵</div>
+                <h3>Tulung Terke</h3>
+                <p>Antar jemput wilayah Praci dan sekitarnya.</p>
+            </div>
+            <div class="menu-card" onclick="openOrderModal('Beli Barang (Tulung Tukokno)')">
+                <div class="icon-zone">🛍️</div>
+                <h3>Tulung Tukokno</h3>
+                <p>Titip beli makan, belanja pasar, atau warung.</p>
+            </div>
+        </div>
+
+<!-- Bagian untuk mengganti animasi -->
+<div style="width: 100%; border: 1px solid #e0e0e0; border-radius: 12px; padding: 15px; background-color: #f8f9fa; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+  
+  <img src="1000055894_2.jpg" alt="Driver KangTulung" style="width: 100%; max-width: 300px; height: auto; border-radius: 8px;">
+  
+  <p style="margin-top: 10px; font-size: 14px; color: #555; font-style: italic;">
+    Driver KangTulung siap meluncur ke lokasi Anda!
+  </p>
+
+</div>
+
+
+    <!-- MODAL FORM PEMESANAN + PETA -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Form Pesanan</h3>
+                <span class="close-btn" onclick="closeOrderModal()">×</span>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label>Nama Pemesan</label>
+                    <input type="text" id="userName" placeholder="Masukkan nama Anda">
+                </div>
+                
+                <div class="map-actions">
+                    <button type="button" class="geo-btn" onclick="getCurrentLocation()">📍 Gunakan GPS Saya Sekarang</button>
+                </div>
+
+                <p class="map-instruction">Silakan geser/klik pin 🟢 (Jemput) dan 🔴 (Tujuan) pada peta:</p>
+                <div id="map"></div>
+
+                <div class="input-group">
+                    <label>Alamat Jemput / Warung Pembelian (Keterangan Tambahan)</label>
+                    <input type="text" id="locationFromDesc" placeholder="Contoh: Depan BRI Praci / Pasar">
+                </div>
+                
+                <div class="input-group">
+                    <label id="targetLabel">Alamat Tujuan / Detail Barang Belanjaan</label>
+                    <textarea id="locationToDesc" placeholder="Detail tujuan atau daftar barang..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Nomor WhatsApp Anda</label>
+                    <input type="tel" id="userPhone" placeholder="Contoh: 0812345xxx">
+                </div>
+
+                <div class="price-box">
+                    <p style="font-weight: bold; font-size: 15px; color: #11998e; margin: 0; display: flex; justify-content: space-between;">
+                        <span>Total Ongkir:</span>
+                        <span id="fareTotal">Rp 0</span>
+                    </p>
+                </div>
+                
+                <button class="send-btn" onclick="submitToWhatsApp()">Kirim Pesanan ke Driver 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Peta Gratis Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+    
+<!-- Tombol Melayang WhatsApp Kilat (Ganti nomor WA dengan nomor Driver KangTulung) -->
+<a href="https://wa.me/6283145676750?text=Halo%20KangTulung,%20saya%20mau%20tanya%20ongkos%20dan%20order%20driver%20dong..." 
+   target="_blank" 
+   class="floating-wa-btn" 
+   title="Hubungi Driver">
+   💬
+</a>
+
+</body>
+</html>
