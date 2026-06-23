@@ -1,0 +1,21 @@
+{
+  "short_name": "KangTulung",
+  "name": "KangTulung Pracimantoro",
+  "icons": [
+    {
+      "src": "1000055943.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "1000055943.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "index.html",
+  "background_color": "#11998e",
+  "theme_color": "#38ef7d",
+  "display": "standalone",
+  "orientation": "portrait"
+}

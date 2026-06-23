@@ -5,47 +5,85 @@ let map, markerJemput, markerTujuan;
 const pusatPraci = [-8.0205, 110.7825]; 
 
 // =======================================================
+// 🌍 DATABASE KOORDINAT KELURAHAN RESMI PRACIMANTORO
+// =======================================================
+const databasePraci = [
+    { name: "Kelurahan Pracimantoro", lat: -8.0205, lng: 110.7825 },
+    { name: "Kelurahan Gedong", lat: -8.0050, lng: 110.7950 },
+    { name: "Desa Joho", lat: -8.0254, lng: 110.7891 },
+    { name: "Desa Glinggang", lat: -8.0298, lng: 110.7785 },
+    { name: "Desa Banaran", lat: -8.0420, lng: 110.7650 },
+    { name: "Desa Petirsari", lat: -8.0650, lng: 110.7900 },
+    { name: "Desa Sedayu", lat: -8.0120, lng: 110.7600 },
+    { name: "Desa Suci", lat: -8.0550, lng: 110.8200 },
+    { name: "Desa Sambiroto", lat: -7.9950, lng: 110.7750 },
+    { name: "Desa Jimbar", lat: -7.9850, lng: 110.8100 },
+    { name: "Desa Trukan", lat: -8.0350, lng: 110.8400 },
+    { name: "Desa Tubokarto", lat: -7.9944, lng: 110.8064 },
+    { name: "Desa Watangrejo", lat: -8.0261, lng: 110.8172 },
+    { name: "Desa Gambirmanis", lat: -8.1135, lng: 110.7742 },
+    { name: "Desa Lebeng", lat: -8.0770, lng: 110.7520 },
+    { name: "Desa Sumberagung", lat: -8.0950, lng: 110.8150 },
+    { name: "Desa Wonodadi", lat: -8.0620, lng: 110.7310 }
+];
+
+// FUNGSI KETIKA PENGGUNA MEMILIH KELURAHAN DI DROPDOWN BAWAH
+function pilihKelurahanOtomatis() {
+    const pilihanKelurahan = document.getElementById('locationToDesc').value;
+    if (!pilihanKelurahan) return;
+
+    const dataKetemu = databasePraci.find(item => item.name === pilihanKelurahan);
+    
+    if (dataKetemu && map && markerTujuan) {
+        const posisiBaru = [dataKetemu.lat, dataKetemu.lng];
+        markerTujuan.setLatLng(posisiBaru); 
+        map.setView(posisiBaru, 14);       
+        calculateLiveFare();             
+    }
+}
+
+// REVERSE GEOCODING KETIKA PIN DI PETA DIGESER MANUAL
+function dapatkanNamaKelurahanTerdekat(lat, lng) {
+    let lokasiTerdekat = null;
+    let jarakTerpendek = 0.05; 
+
+    databasePraci.forEach(lokasi => {
+        const jarak = Math.sqrt(Math.pow(lokasi.lat - lat, 2) + Math.pow(lokasi.lng - lng, 2));
+        if (jarak < jarakTerpendek) {
+            jarakTerpendek = jarak;
+            lokasiTerdekat = lokasi.name;
+        }
+    });
+
+    return lokasiTerdekat || "";
+}
+
+// =======================================================
 // 🛵 SISTEM PEMBAGIAN ADIL DENGAN NOMOR WA PUSAT
 // =======================================================
-// Kelompok 1 (Aktif - Silakan ganti nomor 628xxx dengan WA Bisnis Pusat Anda)
 const KELOMPOK_WA_1 = {
     nomorPusat: "6281215129201", 
     drivers: ["Driver Anto", "Driver Budi", "Driver Catur", "Driver Doni"] 
 };
 
-// Kelompok 2 (Kosong / Dinonaktifkan sementara)
-const KELOMPOK_WA_2 = {
-    nomorPusat: "", 
-    drivers: []     
-};
+const KELOMPOK_WA_2 = { nomorPusat: "", drivers: [] };
 
 function dapatkanOrderanAdil() {
-    // Jika Kelompok 2 kosong, sistem hanya memutar driver di Kelompok 1 saja
     if (KELOMPOK_WA_2.drivers.length === 0) {
         let indeksD1 = parseInt(localStorage.getItem('indeksD1') || "0");
-        
-        if (indeksD1 >= KELOMPOK_WA_1.drivers.length) {
-            indeksD1 = 0;
-        }
-
+        if (indeksD1 >= KELOMPOK_WA_1.drivers.length) { indeksD1 = 0; }
         let targetNomor = KELOMPOK_WA_1.nomorPusat;
         let targetDriver = KELOMPOK_WA_1.drivers[indeksD1];
-
-        // Geser ke driver berikutnya di kelompok 1
         indeksD1 = (indeksD1 + 1) % KELOMPOK_WA_1.drivers.length;
         localStorage.setItem('indeksD1', indeksD1);
         localStorage.setItem('grupTerakhir', 'grup1'); 
-
         return { nomorUrl: targetNomor, namaDriver: targetDriver };
     }
 
-    // Logika Multi-Grup (Otomatis berjalan jika Kelompok 2 nanti diisi nomor & nama driver)
     let grupTerakhir = localStorage.getItem('grupTerakhir') || "grup2";
     let indeksD1 = parseInt(localStorage.getItem('indeksD1') || "0");
     let indeksD2 = parseInt(localStorage.getItem('indeksD2') || "0");
-    
-    let targetNomor = "";
-    let targetDriver = "";
+    let targetNomor = "", targetDriver = "";
 
     if (grupTerakhir === "grup2") {
         targetNomor = KELOMPOK_WA_1.nomorPusat;
@@ -60,17 +98,14 @@ function dapatkanOrderanAdil() {
         localStorage.setItem('grupTerakhir', 'grup2');
         localStorage.setItem('indeksD2', indeksD2);
     }
-
     return { nomorUrl: targetNomor, namaDriver: targetDriver };
 }
 
 // =======================================================
-// JS ANIMASI TEKS KETIK MENARIK PADA HEADER BERANDA
+// JS ANIMASI TEKS KETIK
 // =======================================================
 const kataKata = ["KangTulung ", "Solusi Kilat Praci! ", "Kami Siap Bantu! "];
-let indeksKata = 0;
-let indeksHuruf = 0;
-let sedangMenghapus = false;
+let indeksKata = 0, indeksHuruf = 0, sedangMenghapus = false;
 const elemenTeks = document.getElementById("typing-text");
 
 function jalankanAnimasiTeks() {
@@ -95,22 +130,30 @@ function jalankanAnimasiTeks() {
         indeksKata = (indeksKata + 1) % kataKata.length;
         kecepatanKetik = 500; 
     }
-
     setTimeout(jalankanAnimasiTeks, kecepatanKetik);
 }
 document.addEventListener("DOMContentLoaded", jalankanAnimasiTeks);
 
-// ===========================================
-// KONFIGURASI SKEMA TARIF KANGTULUNG
-// ===========================================
 const BIAYA_APLIKASI_DASAR = 10000; 
 const TARIF_PER_KM_OJEK = 3500;     
 const JASA_BELI_FLAT = 5000;        
 
+// ===========================================
+// INISIALISASI PETA
+// ===========================================
 function initMap() {
     if (map) return; 
 
-    map = L.map('map').setView(pusatPraci, 14);
+    const batasBaratSelatan = L.latLng(-8.1500, 110.6500);
+    const batasTimurUtara = L.latLng(-7.9500, 110.9000);
+    const pagarPraci = L.latLngBounds(batasBaratSelatan, batasTimurUtara);
+
+    map = L.map('map', {
+        maxBounds: pagarPraci,
+        maxBoundsViscosity: 1.0, 
+        minZoom: 12
+    }).setView(pusatPraci, 14);
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
 
     const greenIcon = new L.Icon({
@@ -128,34 +171,61 @@ function initMap() {
     markerJemput = L.marker([-8.0200, 110.7810], {icon: greenIcon, draggable: true}).addTo(map);
     markerTujuan = L.marker([-8.0215, 110.7840], {icon: redIcon, draggable: true}).addTo(map);
 
-    markerJemput.on('dragend', calculateLiveFare);
-    markerTujuan.on('dragend', calculateLiveFare);
+    markerJemput.on('dragend', function() { calculateLiveFare(); });
+    
+    markerTujuan.on('dragend', function() { 
+        const pos = markerTujuan.getLatLng();
+        const namaKelurahan = dapatkanNamaKelurahanTerdekat(pos.lat, pos.lng);
+        if (namaKelurahan) {
+            document.getElementById('locationToDesc').value = namaKelurahan;
+        }
+        calculateLiveFare(); 
+    });
     
     map.on('click', function(e) {
         markerTujuan.setLatLng(e.latlng);
+        const namaKelurahan = dapatkanNamaKelurahanTerdekat(e.latlng.lat, e.latlng.lng);
+        if (namaKelurahan) {
+            document.getElementById('locationToDesc').value = namaKelurahan;
+        }
         calculateLiveFare();
     });
 }
 
+// ===========================================
+// KONTROL MODAL FORMULIR (TAMPILAN DISESUAIKAN)
+// ===========================================
 function openOrderModal(serviceName) {
     currentService = serviceName;
     document.getElementById('modalTitle').innerText = `Form Pesanan: ${serviceName}`;
     
-    const targetLabel = document.getElementById('targetLabel');
+    const labelAlamatJemput = document.getElementById('labelAlamatJemput');
     const mapInstruction = document.querySelector('.map-instruction');
     const mapContainer = document.getElementById('map');
     const geoBtn = document.querySelector('.geo-btn');
+    const containerDropdown = document.getElementById('containerDropdownKelurahan');
+    const containerCatatan = document.getElementById('containerCatatanBelanja');
 
     if (serviceName.includes('Ojek')) {
-        targetLabel.innerText = "Lokasi Tujuan Pengantaran (Nama Tempat/RT)";
+        // Tampilan khusus Ojek
+        if(labelAlamatJemput) labelAlamatJemput.innerText = "Alamat Jemput (Keterangan Tambahan)";
         if(mapInstruction) mapInstruction.style.display = "block";
         if(mapContainer) mapContainer.style.display = "block";
         if(geoBtn) geoBtn.style.display = "block";
+        if(containerDropdown) containerDropdown.style.display = "block";
+        if(containerCatatan) containerCatatan.style.display = "none"; // Sembunyikan catatan belanja
+        
+        document.getElementById('locationToDesc').value = ""; 
     } else {
-        targetLabel.innerText = "Detail Barang Bawaan & Catatan Belanja";
+        // Tampilan khusus Tulung Tukokno
+        if(labelAlamatJemput) labelAlamatJemput.innerText = "Warung Pembelian / Toko Tujuan";
         if(mapInstruction) mapInstruction.style.display = "none";
         if(mapContainer) mapContainer.style.display = "none";
         if(geoBtn) geoBtn.style.display = "none";
+        if(containerDropdown) containerDropdown.style.display = "none"; // Sembunyikan dropdown kelurahan
+        if(containerCatatan) containerCatatan.style.display = "block"; // Munculkan kolom teks belanjaan
+        
+        document.getElementById('catatanBelanjaText').value = "";
     }
 
     document.getElementById('orderModal').style.display = "flex";
@@ -186,34 +256,29 @@ function getCurrentLocation() {
                 calculateLiveFare(); 
             }, 
             function(error) {
-                if(error.code === 1) {
-                    alert("Izin ditolak. Aktifkan izin lokasi melalui Pengaturan HP Anda.");
-                } else {
-                    alert("Gagal membaca GPS. Fitur ini mewajibkan protokol HTTPS / Domain Aman.");
-                }
+                alert("Gagal membaca GPS. Pastikan izin lokasi aktif.");
             },
             opsiGps
         );
-    } else {
-        alert("Browser Anda tidak mendukung deteksi lokasi langsung.");
     }
 }
 
+// ===========================================
+// SISTEM HITUNG TARIF LIVE
+// ===========================================
 function calculateLiveFare() {
     let totalCombined = 0;
 
     if (currentService.includes('Ojek')) {
         const posA = markerJemput.getLatLng();
         const posB = markerTujuan.getLatLng();
-
         const distanceMeter = posA.distanceTo(posB);
         const realDistanceKm = (distanceMeter / 1000) * 1.25; 
         
         let ojekPrice = realDistanceKm * TARIF_PER_KM_OJEK;
-        let kalkulasiKotor = BIAYA_APLIKASI_DASAR + ojekPrice;
-
-        totalCombined = Math.ceil(kalkulasiKotor / 500) * 500;
+        totalCombined = Math.ceil((BIAYA_APLIKASI_DASAR + ojekPrice) / 500) * 500;
     } else {
+        // Tarif Flat untuk Tulung Tukokno
         totalCombined = BIAYA_APLIKASI_DASAR + JASA_BELI_FLAT;
     }
 
@@ -221,33 +286,44 @@ function calculateLiveFare() {
 }
 
 // =======================================================
-// 📩 FUNGSI SUBMIT UTAMA YANG SUDAH TERINTEGRASI SISTEM ADIL
+// 📩 FUNGSI KIRIM KE WHATSAPP PUSAT
 // =======================================================
 function submitToWhatsApp() {
     const name = document.getElementById('userName').value.trim();
     const descFrom = document.getElementById('locationFromDesc').value.trim();
-    const descTo = document.getElementById('locationToDesc').value.trim();
     const phone = document.getElementById('userPhone').value.trim();
-
-    if (!name || !descFrom || !descTo || !phone) {
-        alert("Mohon isi semua data formulir terlebih dahulu!");
-        return;
-    }
-
-    // Ambil data antrean nomor pusat dan petugas driver secara adil
-    const dataOrder = dapatkanOrderanAdil();
-    const totalHargaStr = document.getElementById('fareTotal').innerText;
+    
+    let tujuanInfo = "";
     let petaInfo = "";
 
     if (currentService.includes('Ojek')) {
+        const descTo = document.getElementById('locationToDesc').value;
+        if (!name || !descFrom || !descTo || !phone) {
+            alert("Mohon isi semua data formulir terlebih dahulu!");
+            return;
+        }
+        tujuanInfo = `🏁 *Kelurahan Tujuan:* ${descTo}\n\n`;
+
         const posA = markerJemput.getLatLng();
         const posB = markerTujuan.getLatLng();
-        const linkPetaJemput = `https://www.google.com/maps/search/?api=1&query=${posA.lat.toFixed(5)},${posA.lng.toFixed(5)}`;
-        const linkPetaTujuan = `https://www.google.com/maps/search/?api=1&query=${posB.lat.toFixed(5)},${posB.lng.toFixed(5)}`;
+        const linkPetaJemput = `http://maps.google.com/?q=${posA.lat.toFixed(5)},${posA.lng.toFixed(5)}`;
+        const linkPetaTujuan = `http://maps.google.com/?q=${posB.lat.toFixed(5)},${posB.lng.toFixed(5)}`;
         
-        petaInfo = `🔗 Peta Jemput: ${linkPetaJemput}\n` +
-                   `🔗 Peta Tujuan: ${linkPetaTujuan}\n\n`;
+        petaInfo = `🔗 Peta Jemput Aplikasi: ${linkPetaJemput}\n` +
+                   `🔗 Peta Tujuan Kelurahan: ${linkPetaTujuan}\n\n` +
+                   `*NB:* _(Detail rumah pasnya, silakan minta konsumen kirim ShareLoc WA)_ 😎\n\n`;
+    } else {
+        // Validasi khusus Tulung Tukokno
+        const catatanBelanja = document.getElementById('catatanBelanjaText').value.trim();
+        if (!name || !descFrom || !catatanBelanja || !phone) {
+            alert("Mohon isi nama, warung pembelian, dan catatan belanja Anda!");
+            return;
+        }
+        tujuanInfo = `📝 *Catatan Belanja:* \n${catatanBelanja}\n\n`;
     }
+
+    const dataOrder = dapatkanOrderanAdil();
+    const totalHargaStr = document.getElementById('fareTotal').innerText;
 
     const message = `*🟢 PESANAN BARU KANGTULUNG* 🤝\n` +
                     `-----------------------------------------\n` +
@@ -256,13 +332,12 @@ function submitToWhatsApp() {
                     `• *Layanan:* ${currentService}\n` +
                     `• *Nama Pemesan:* ${name}\n` +
                     `• *No WA:* ${phone}\n\n` +
-                    `📍 *Keterangan Lokasi/Warung:* ${descFrom}\n` +
-                    `🏁 *Keterangan Tujuan/Detail Barang:* ${descTo}\n\n` +
+                    `📍 *Alamat/Toko:* ${descFrom}\n` +
+                    tujuanInfo +
                     petaInfo +
                     `💰 *TOTAL ONGKIR:* ${totalHargaStr}\n\n` +
                     `Mohon segera diproses ya Driver! Terima kasih.`;
 
-    // Mengirim langsung ke nomor pusat hasil pembagian adil
     const whatsappUrl = `https://wa.me/${dataOrder.nomorUrl}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
     closeOrderModal();

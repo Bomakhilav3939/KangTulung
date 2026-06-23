@@ -4,10 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KangTulung - Pracimantoro</title>
+    
     <!-- CSS Peta Gratis Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="styles.css">
+
+    <!-- Hubungkan ke Manifest untuk PWA (Install Otomatis) -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- Script PWA Aktif -->
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function() {
+          navigator.serviceWorker.register('sw.js').then(function(registration) {
+            console.log('ServiceWorker berhasil terdaftar dengan lingkup: ', registration.scope);
+          }, function(err) {
+            console.log('ServiceWorker gagal didaftarkan: ', err);
+          });
+        });
+      }
+    </script>
 </head>
+
 <body>
 
 <!-- 🟢 HEADER APLIKASI SEJAJAR & TIDAK TABRAKAN -->
@@ -23,8 +41,6 @@
     </div>
 
 </div>
-
-
 
     <!-- Konten Utama (Menu Layanan) -->
     <div class="app-container">
@@ -47,8 +63,8 @@
             </div>
         </div>
 
-<!-- Bagian untuk mengganti animasi -->
-<div style="width: 100%; border: 1px solid #e0e0e0; border-radius: 12px; padding: 15px; background-color: #f8f9fa; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+<!-- Bagian Animasi / Gambar Banner -->
+<div style="width: 100%; border: 1px solid #e0e0e0; border-radius: 12px; padding: 15px; background-color: #f8f9fa; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; margin-top: 15px;">
   
   <img src="1000055894_2.jpg" alt="Driver KangTulung" style="width: 100%; max-width: 300px; height: auto; border-radius: 8px;">
   
@@ -57,7 +73,6 @@
   </p>
 
 </div>
-
 
     <!-- MODAL FORM PEMESANAN + PETA -->
     <div id="orderModal" class="modal">
@@ -79,14 +94,40 @@
                 <p class="map-instruction">Silakan geser/klik pin 🟢 (Jemput) dan 🔴 (Tujuan) pada peta:</p>
                 <div id="map"></div>
 
-                <div class="input-group">
-                    <label>Alamat Jemput / Warung Pembelian (Keterangan Tambahan)</label>
+                <div class="input-group" id="containerJemput">
+                    <label id="labelAlamatJemput">Alamat Jemput / Warung Pembelian (Keterangan Tambahan)</label>
                     <input type="text" id="locationFromDesc" placeholder="Contoh: Depan BRI Praci / Pasar">
                 </div>
                 
-                <div class="input-group">
-                    <label id="targetLabel">Alamat Tujuan / Detail Barang Belanjaan</label>
-                    <textarea id="locationToDesc" placeholder="Detail tujuan atau daftar barang..."></textarea>
+                <!-- 🆕 KHUSUS OJEK: DROPDOWN SELECT KELURAHAN TUJUAN -->
+                <div class="input-group" id="containerDropdownKelurahan">
+                    <label id="targetLabel" for="locationToDesc">Pilih Kelurahan/Desa Tujuan</label>
+                    <select id="locationToDesc" onchange="pilihKelurahanOtomatis()" style="width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; outline: none; background-color: white; box-sizing: border-box;">
+                        <option value="">-- Pilih Kelurahan/Desa --</option>
+                        <option value="Kelurahan Pracimantoro">Kelurahan Pracimantoro</option>
+                        <option value="Kelurahan Gedong">Kelurahan Gedong</option>
+                        <option value="Desa Joho">Desa Joho</option>
+                        <option value="Desa Glinggang">Desa Glinggang</option>
+                        <option value="Desa Banaran">Desa Banaran</option>
+                        <option value="Desa Petirsari">Desa Petirsari</option>
+                        <option value="Desa Sedayu">Desa Sedayu</option>
+                        <option value="Desa Suci">Desa Suci</option>
+                        <option value="Desa Sambiroto">Desa Sambiroto</option>
+                        <option value="Desa Jimbar">Desa Jimbar</option>
+                        <option value="Desa Trukan">Desa Trukan</option>
+                        <option value="Desa Tubokarto">Desa Tubokarto</option>
+                        <option value="Desa Watangrejo">Desa Watangrejo</option>
+                        <option value="Desa Gambirmanis">Desa Gambirmanis</option>
+                        <option value="Desa Lebeng">Desa Lebeng</option>
+                        <option value="Desa Sumberagung">Desa Sumberagung</option>
+                        <option value="Desa Wonodadi">Desa Wonodadi</option>
+                    </select>
+                </div>
+
+                <!-- 🆕 KHUSUS BELI BARANG: INPUT TEKS UNTUK DAFTAR BELANJA -->
+                <div class="input-group" id="containerCatatanBelanja">
+                    <label>Detail Barang Bawaan & Catatan Belanja</label>
+                    <textarea id="catatanBelanjaText" placeholder="Contoh: Beli Bakso Pak Kumis 2 bungkus pedas, Es teh 2..." rows="3" style="width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; outline: none; resize: vertical; box-sizing: border-box; font-family: inherit;"></textarea>
                 </div>
 
                 <div class="input-group">
@@ -106,12 +147,14 @@
         </div>
     </div>
 
-    <!-- JS Peta Gratis Leaflet -->
+    <!-- JS Peta Gratis Leaflet Utama -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Script Aplikasi Utama -->
     <script src="script.js"></script>
     
-<!-- Tombol Melayang WhatsApp Kilat (Ganti nomor WA dengan nomor Driver KangTulung) -->
-<a href="https://wa.me/6283145676750?text=Halo%20KangTulung,%20saya%20mau%20tanya%20ongkos%20dan%20order%20driver%20dong..." 
+<!-- Tombol Melayang WhatsApp Kilat -->
+<a href="https://wa.me/6281215129201?text=Halo%20KangTulung,%20saya%20mau%20tanya%20ongkos%20dan%20order%20driver%20dong..." 
    target="_blank" 
    class="floating-wa-btn" 
    title="Hubungi Driver">
