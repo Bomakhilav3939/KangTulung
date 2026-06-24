@@ -134,8 +134,8 @@ function jalankanAnimasiTeks() {
 }
 document.addEventListener("DOMContentLoaded", jalankanAnimasiTeks);
 
-const BIAYA_APLIKASI_DASAR = 10000; 
-const TARIF_PER_KM_OJEK = 3500;     
+const BIAYA_APLIKASI_DASAR = 7000; 
+const TARIF_PER_KM_OJEK = 2500;     
 const JASA_BELI_FLAT = 5000;        
 
 // ===========================================
