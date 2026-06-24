@@ -8,23 +8,23 @@ const pusatPraci = [-8.0205, 110.7825];
 // 🌍 DATABASE KOORDINAT KELURAHAN RESMI PRACIMANTORO
 // =======================================================
 const databasePraci = [
-    { name: "Kelurahan Pracimantoro", lat: -8.0205, lng: 110.7825 },
-    { name: "Kelurahan Gedong", lat: -8.0050, lng: 110.7950 },
-    { name: "Desa Joho", lat: -8.0254, lng: 110.7891 },
-    { name: "Desa Glinggang", lat: -8.0298, lng: 110.7785 },
-    { name: "Desa Banaran", lat: -8.0420, lng: 110.7650 },
-    { name: "Desa Petirsari", lat: -8.0650, lng: 110.7900 },
-    { name: "Desa Sedayu", lat: -8.0120, lng: 110.7600 },
-    { name: "Desa Suci", lat: -8.0550, lng: 110.8200 },
-    { name: "Desa Sambiroto", lat: -7.9950, lng: 110.7750 },
-    { name: "Desa Jimbar", lat: -7.9850, lng: 110.8100 },
-    { name: "Desa Trukan", lat: -8.0350, lng: 110.8400 },
-    { name: "Desa Tubokarto", lat: -7.9944, lng: 110.8064 },
-    { name: "Desa Watangrejo", lat: -8.0261, lng: 110.8172 },
-    { name: "Desa Gambirmanis", lat: -8.1135, lng: 110.7742 },
-    { name: "Desa Lebeng", lat: -8.0770, lng: 110.7520 },
-    { name: "Desa Sumberagung", lat: -8.0950, lng: 110.8150 },
-    { name: "Desa Wonodadi", lat: -8.0620, lng: 110.7310 }
+    { name: "Kelurahan Pracimantoro", lat: -8.055617, lng: 110.80845 },
+    { name: "Kelurahan Gedong", lat: -8.064033, lng: 110.786267 },
+    { name: "Desa Joho", lat: -8.108517, lng: 110.800700 },
+    { name: "Desa Glinggang", lat: -8.026967, lng: 110.779317 },
+    { name: "Desa Banaran", lat: -8.041467, lng: 110.855783 },
+    { name: "Desa Petirsari", lat: -8.124383, lng: 110.823933 },
+    { name: "Desa Sedayu", lat: -8.0444, lng: 110.814517 },
+    { name: "Desa Suci", lat: -8.084867, lng: 110.8519 },
+    { name: "Desa Sambiroto", lat: -8.0739, lng: 110.830933 },
+    { name: "Desa Jimbar", lat: -8.060733, lng: 110.8455 },
+    { name: "Desa Trukan", lat: -8.030567, lng: 110.8424 },
+    { name: "Desa Tubokarto", lat: -8.02525, lng: 110.823 },
+    { name: "Desa Watangrejo", lat: -8.10235, lng: 110.825033 },
+    { name: "Desa Gambirmanis", lat: -8.1116, lng: 110.846683 },
+    { name: "Desa Lebak", lat: -8.03885, lng: 110.798833 },
+    { name: "Desa Sumberagung", lat: -8.136483, lng: 110.801067 },
+    { name: "Desa Wonodadi", lat: -8.020733, lng: 110.795183 }
 ];
 
 // FUNGSI KETIKA PENGGUNA MEMILIH KELURAHAN DI DROPDOWN BAWAH
@@ -213,7 +213,7 @@ function openOrderModal(serviceName) {
         if(mapContainer) mapContainer.style.display = "block";
         if(geoBtn) geoBtn.style.display = "block";
         if(containerDropdown) containerDropdown.style.display = "block";
-        if(containerCatatan) containerCatatan.style.display = "none"; // Sembunyikan catatan belanja
+        if(containerCatatan) containerCatatan.style.display = "none"; 
         
         document.getElementById('locationToDesc').value = ""; 
     } else {
@@ -222,8 +222,8 @@ function openOrderModal(serviceName) {
         if(mapInstruction) mapInstruction.style.display = "none";
         if(mapContainer) mapContainer.style.display = "none";
         if(geoBtn) geoBtn.style.display = "none";
-        if(containerDropdown) containerDropdown.style.display = "none"; // Sembunyikan dropdown kelurahan
-        if(containerCatatan) containerCatatan.style.display = "block"; // Munculkan kolom teks belanjaan
+        if(containerDropdown) containerDropdown.style.display = "none"; 
+        if(containerCatatan) containerCatatan.style.display = "block"; 
         
         document.getElementById('catatanBelanjaText').value = "";
     }
@@ -264,10 +264,11 @@ function getCurrentLocation() {
 }
 
 // ===========================================
-// SISTEM HITUNG TARIF LIVE
+// SISTEM HITUNG TARIF LIVE (DIPERBARUI)
 // ===========================================
 function calculateLiveFare() {
-    let totalCombined = 0;
+    const fareBox = document.querySelector('.price-box p');
+    if (!fareBox) return;
 
     if (currentService.includes('Ojek')) {
         const posA = markerJemput.getLatLng();
@@ -276,13 +277,14 @@ function calculateLiveFare() {
         const realDistanceKm = (distanceMeter / 1000) * 1.25; 
         
         let ojekPrice = realDistanceKm * TARIF_PER_KM_OJEK;
-        totalCombined = Math.ceil((BIAYA_APLIKASI_DASAR + ojekPrice) / 500) * 500;
+        let totalCombined = Math.ceil((BIAYA_APLIKASI_DASAR + ojekPrice) / 500) * 500;
+        
+        // Ubah label khusus untuk Ojek (Tulung Terke)
+        fareBox.innerHTML = `<span>Total Tarif:</span><span id="fareTotal">Rp ${totalCombined.toLocaleString('id-ID')}</span>`;
     } else {
-        // Tarif Flat untuk Tulung Tukokno
-        totalCombined = BIAYA_APLIKASI_DASAR + JASA_BELI_FLAT;
+        // Tampilan khusus untuk Beli Barang (Harga Barang + Ongkir Rp 15.000)
+        fareBox.innerHTML = `<span>Total:</span><span id="fareTotal" style="text-align: right;">Harga Barang + Ongkir Rp 15.000</span>`;
     }
-
-    document.getElementById('fareTotal').innerText = "Rp " + totalCombined.toLocaleString('id-ID');
 }
 
 // =======================================================
@@ -295,6 +297,7 @@ function submitToWhatsApp() {
     
     let tujuanInfo = "";
     let petaInfo = "";
+    let labelHargaWhatsApp = "*TOTAL ONGKIR:*";
 
     if (currentService.includes('Ojek')) {
         const descTo = document.getElementById('locationToDesc').value;
@@ -303,6 +306,7 @@ function submitToWhatsApp() {
             return;
         }
         tujuanInfo = `🏁 *Kelurahan Tujuan:* ${descTo}\n\n`;
+        labelHargaWhatsApp = "*TOTAL TARIF:*";
 
         const posA = markerJemput.getLatLng();
         const posB = markerTujuan.getLatLng();
@@ -335,7 +339,7 @@ function submitToWhatsApp() {
                     `📍 *Alamat/Toko:* ${descFrom}\n` +
                     tujuanInfo +
                     petaInfo +
-                    `💰 *TOTAL ONGKIR:* ${totalHargaStr}\n\n` +
+                    `💰 ${labelHargaWhatsApp} ${totalHargaStr}\n\n` +
                     `Mohon segera diproses ya Driver! Terima kasih.`;
 
     const whatsappUrl = `https://wa.me/${dataOrder.nomorUrl}?text=${encodeURIComponent(message)}`;
